@@ -20,4 +20,15 @@ app.get('/tasks/:id', (req, res) => {
   if (!task) return res.status(404).json({error: `Task ${req.params.id} not found`});
   res.json(task);
 });
+
+app.post('/tasks', (req,res) => {
+  const {title} = req.body || {};
+  if(typeof title !== 'string' || title.trim() === '')
+    return res.status(400).json({ error: 'title is required and must be a non-empty string' });
+
+  const task = {id: nextId++, title: title.trim(), done: false };
+  tasks.push(task);
+  res.status(201).json(task);
+})
+
 app.listen(PORT, () => console.log(`Server is running on http://localhost:${PORT}`));
