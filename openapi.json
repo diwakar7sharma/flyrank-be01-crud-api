@@ -5,10 +5,34 @@
     "/tasks": {
       "get": {
         "summary": "List all tasks",
+        "parameters": [
+          {
+            "name": "done",
+            "in": "query",
+            "schema": { "type": "boolean" },
+            "description": "Filter by completion"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Title contains text"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Array of tasks",
-            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Task" } } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Task" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters"
           }
         }
       },
@@ -16,12 +40,20 @@
         "summary": "Create a task",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TaskInput" } } }
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TaskInput" }
+            }
+          }
         },
         "responses": {
           "201": {
             "description": "Created",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Task" } } }
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Task" }
+              }
+            }
           },
           "400": { "description": "Invalid body" }
         }
@@ -29,14 +61,23 @@
     },
     "/tasks/{id}": {
       "parameters": [
-        { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "integer" }
+        }
       ],
       "get": {
         "summary": "Get one task",
         "responses": {
           "200": {
             "description": "The task",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Task" } } }
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Task" }
+              }
+            }
           },
           "404": { "description": "Not found" }
         }
@@ -45,12 +86,20 @@
         "summary": "Update a task",
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TaskInput" } } }
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TaskInput" }
+            }
+          }
         },
         "responses": {
           "200": {
             "description": "Updated task",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Task" } } }
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Task" }
+              }
+            }
           },
           "400": { "description": "Invalid body" },
           "404": { "description": "Not found" }
@@ -62,6 +111,18 @@
           "204": { "description": "Deleted" },
           "404": { "description": "Not found" }
         }
+      }
+    },
+    "/stats": {
+      "get": {
+        "summary": "Task counts",
+        "responses": { "200": { "description": "Totals" } }
+      }
+    },
+    "/reset": {
+      "post": {
+        "summary": "Restore the 3 seed tasks",
+        "responses": { "200": { "description": "Reset tasks" } }
       }
     }
   },

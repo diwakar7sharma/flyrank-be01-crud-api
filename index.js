@@ -4,11 +4,12 @@ const openapi=require('./openapi.json');
 const app = express();
 app.use(express.json());
 
-let tasks = [
-  {id: 1,title: 'Learn Express', done: false},
-  {id: 2,title: 'Build CRUD API', done: false},
-  {id: 3,title: 'Push to GitHub', done: false},
+const seed = () => [
+  { id: 1, title: 'Learn Express', done: false },
+  { id: 2, title: 'Build CRUD API', done: false },
+  { id: 3, title: 'Push to GitHub', done: false },
 ];
+let tasks = seed();
 let nextId = 4;
 const PORT = 3000;
 
@@ -17,11 +18,36 @@ app.get('/', (req, res) =>
   res.send({ name: 'Task API', version: '1.0', endpoints: ['/tasks'] })
 );
 app.get('/health',(req,res) => res.send({status: 'ok'}));
-app.get('/tasks', (req, res) => res.json(tasks));
+app.get('/tasks', (req, res) => {
+  const { done, search } = req.query;
+  let result = tasks;
+
+  if (done !== undefined) {
+    if (done !== 'true' && done !== 'false')
+      return res.status(400).json({ error: 'done must be true or false' });
+    result = result.filter(t => t.done === (done === 'true'));
+  }
+  if (search) {
+    const q = String(search).toLowerCase();
+    result = result.filter(t => t.title.toLowerCase().includes(q));
+  }
+  res.json(result);
+});
 app.get('/tasks/:id', (req, res) => {
   const task = tasks.find(t => t.id === parseInt(req.params.id));
   if (!task) return res.status(404).json({error: `Task ${req.params.id} not found`});
   res.json(task);
+});
+
+app.get('/stats', (req, res) => {
+  const done = tasks.filter(t => t.done).length;
+  res.json({ total: tasks.length, done, open: tasks.length - done });
+});
+
+app.post('/reset', (req, res) => {
+  tasks = seed();
+  nextId = 4;
+  res.json(tasks);
 });
 
 // POST /tasks - Create a new task
